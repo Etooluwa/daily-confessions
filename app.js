@@ -61,10 +61,12 @@ const confessions = [
   ]
 ];
 
+const isFamily = document.body.dataset.collection === "family";
+const progressKey = isFamily ? "familyLastRef" : "lastRef";
 function initialize() {
   document.body.classList.remove('locked');
   document.querySelector('#notice')?.remove();
-  start(confessions);
+  start(isFamily ? familyDeclarations : confessions);
 }
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initialize, {once:true});
@@ -75,7 +77,7 @@ if (document.readyState === 'loading') {
 function start(deck){
 const $=s=>document.querySelector(s),card=$('article'),menu=$('#menu'),editor=$('#editor'),prev=$('#prev'),next=$('#next'),mode=$('#mode')
 let i=0,drag=null
-try{i=deck.findIndex(row=>row[0]===localStorage.lastRef)||0;if(!deck[i])i=0}catch{}
+try{i=deck.findIndex(row=>row[0]===localStorage[progressKey])||0;if(!deck[i])i=0}catch{}
 // One translucent wash and two orb intensities per scripture.
 const shades=[
  ['#ffffff12',.97,.93],
@@ -90,13 +92,13 @@ const shades=[
  ['#ffd3a963',1,.76]
 ]
 function render(){
-const [wash,peach,lavender]=shades[i]
+const [wash,peach,lavender]=shades[i % shades.length]
 $('#tint').style.backgroundColor=wash
 $('#sky').style.setProperty('--peach',peach)
 $('#sky').style.setProperty('--lavender',lavender)
 let [ref,title,verse,version]=deck[i]
 $('.reference b').textContent=version
-try{localStorage.lastRef=ref}catch{}
+try{localStorage[progressKey]=ref}catch{}
 $('h2').textContent=title
 $('p').textContent=verse
 $('.reference span').textContent=ref
@@ -107,7 +109,7 @@ prev.disabled=!i
 next.ariaLabel=i===deck.length-1?'Restart':'Next'
 next.title=next.ariaLabel
 next.innerHTML='<svg viewBox="0 0 24 24"><path d="'+(i===deck.length-1?'M4 10a8 8 0 1 1 2 8M4 4v6h6':'m9 5 7 7-7 7')+'"/></svg>'
-for(let id of ['#dots','#choices'])Array.from($(id).children).forEach((b,n)=>b.setAttribute('aria-current',n===i))
+for(let id of ['#dots','#choices'])Array.from($(id).querySelectorAll('button')).forEach((b,n)=>b.setAttribute('aria-current',n===i))
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const stage=$('main'),nav=$('nav')
@@ -152,10 +154,18 @@ function go(n){
  if(ny)nav.animate([{transform:'translateY('+ny+'px)'},{transform:'none'}],{duration:580,easing:ease})
 }
 deck.forEach(([ref],n)=>['#dots','#choices'].forEach((id,k)=>{
+if(k && isFamily && deck[n][1]!==deck[n-1]?.[1]){
+ const heading=document.createElement('h3')
+ heading.textContent=deck[n][1]
+ $(id).append(heading)
+}
 let b=document.createElement('button');b.ariaLabel=ref;if(k)b.textContent=(n+1)+'　'+ref
 b.onclick=()=>{menu.close();go(n)};$(id).append(b)
 }))
-$('#list').onclick=()=>menu.showModal()
+$('#list').onclick=()=>{
+ menu.showModal()
+ $('#choices [aria-current=true]').scrollIntoView({block:'nearest'})
+}
 $('#edit').onclick=()=>editor.showModal()
 prev.onclick=()=>go(i-1)
 next.onclick=()=>go((i+1)%deck.length)
@@ -206,3 +216,4 @@ let fog=g.createLinearGradient(0,h*.68,0,h);fog.addColorStop(0,'#ffffff00');fog.
 onresize=landscape;landscape()
 
 }
+
