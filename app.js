@@ -1,15 +1,77 @@
-async function openDeck(){
-let key=location.hash.slice(1)
-if(!key)try{key=localStorage.wordKey||''}catch{}
-const bytes=Uint8Array.from(atob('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'),c=>c.charCodeAt(0))
-if(!/^[0-9a-f]{32}$/.test(key))return
-const secret=await crypto.subtle.importKey('raw',Uint8Array.from(key.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['decrypt'])
-const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},secret,bytes.slice(12))
-try{localStorage.wordKey=key}catch{}
-document.body.classList.remove('locked')
-start(JSON.parse(new TextDecoder().decode(clear)))
+const confessions = [
+  [
+    "Galatians 3:13",
+    "Redemption",
+    "Christ redeemed me from the curse of the law by becoming a curse for me. He bore that curse for me on the cross.",
+    "NIV"
+  ],
+  [
+    "Numbers 23:23",
+    "Divine protection",
+    "No divination can prevail against me, and no evil omen has power over me. I will tell my family, “See what God has done for me!”",
+    "NIV"
+  ],
+  [
+    "Proverbs 26:2",
+    "Release from fear",
+    "Like a fluttering sparrow or a darting swallow, an undeserved curse finds no place to rest on me.",
+    "NIV"
+  ],
+  [
+    "Isaiah 10:27",
+    "Burdens lifted",
+    "The burden is lifted from my shoulder, and the yoke is taken from my neck. Because of the anointing oil, the yoke over my life is destroyed.",
+    "NKJV"
+  ],
+  [
+    "Isaiah 45:2",
+    "A way forward",
+    "The Lord goes before me and levels the mountains in my path. He breaks down gates of bronze and cuts through bars of iron for me.",
+    "NIV"
+  ],
+  [
+    "2 Corinthians 5:17",
+    "A new creation",
+    "I am in Christ, and I am a new creation. My old life has gone, and my new life has begun.",
+    "NIV"
+  ],
+  [
+    "Colossians 1:13",
+    "Deliverance",
+    "God has rescued me from the dominion of darkness and brought me into the kingdom of the Son he loves.",
+    "NIV"
+  ],
+  [
+    "John 8:36",
+    "True freedom",
+    "The Son has set me free, and I am free indeed.",
+    "NIV"
+  ],
+  [
+    "Isaiah 54:17",
+    "A lasting promise",
+    "No weapon forged against me will prevail, and I will refute every tongue that accuses me. This is my heritage as a servant of the Lord, and my vindication comes from him.",
+    "NIV"
+  ],
+  [
+    "Isaiah 44:3",
+    "Generational blessing",
+    "As the Lord pours water on thirsty land and sends streams across dry ground, he will pour out his Spirit on my children and his blessing on my descendants.",
+    "NIV"
+  ]
+];
+
+function initialize() {
+  document.body.classList.remove('locked');
+  document.querySelector('#notice')?.remove();
+  start(confessions);
 }
-openDeck().catch(()=>document.querySelector('#notice').textContent='Please reopen your original personal link.')
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initialize, {once:true});
+} else {
+  initialize();
+}
+
 function start(deck){
 const $=s=>document.querySelector(s),card=$('article'),menu=$('#menu'),editor=$('#editor'),prev=$('#prev'),next=$('#next'),mode=$('#mode')
 let i=0,drag=null
